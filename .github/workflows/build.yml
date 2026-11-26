@@ -1,0 +1,33 @@
+name: Build m1shIVTrainer ASI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Download IV-SDK
+      run: |
+        git clone --depth 1 https://github.com ivsdk
+
+    - name: Setup MSVC x86 (32-bit)
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x86
+
+    - name: Compile m1shIVTrainer.asi
+      run: |
+        cl /O2 /LD /EHsc /std:c++17 /I ivsdk/IVSDK m1shIVTrainer.cpp user32.lib gdi32.lib /Fe:m1shIVTrainer.asi
+
+    - name: Upload m1shIVTrainer.asi artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: m1shIVTrainer-v1.0
+        path: m1shIVTrainer.asi
